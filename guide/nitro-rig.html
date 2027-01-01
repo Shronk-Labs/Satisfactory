@@ -85,7 +85,7 @@ const V2=62.2,W1=[-23.1,-15.1,12.85],W2=[23.1,15.1,12.85],MA=[-89.65,-8,62.8],OA
 const side=y=>y>0?'Rig 8 side':'Rig 9 side',end=x=>x<0?'oil end':x?'dock end':'middle';
 // t title, d text, g stage, v camera direction, show = blocks to draw (all placed ones if left out), gh = how solid machines, structure and glass are
 const ST=[
-{g:0,t:'Place the first platform',d:'Point the railing side to where the outside of the rig will be. Remember which way the arrow on the hologram points, because every later step refers to it. The three generator floors on top are 160 by 112 m, nothing stands above the docks, and the roof is flat, 148 m above the feet. The feet don\'t have to reach the seabed, because you can\'t see that far down. If you want to continue them anyway, stack Rig 2 under a foot: 20 m of large concrete foundations each.',v:[-.6,1,.5],c:[pl('1a','Rig 1','Hatch and ladder on the railing side','R1'),no('1b','Water height','About 1 m below the top of the concrete foot',0,[[-4,28,3]]),no('1c','Water depth','At least 9 m under the middle of the rig, for the extractors',0,[[0,0,3]])]},
+{g:0,ov:1,t:'Place the first platform',d:'The faded shape is the finished rig: 210 m long, 112 m wide and 148 m tall, 145 m of it above the water. This piece goes in the middle of one long side. Leave 66 m free towards the oil end, 96 m towards the docks, 8 m outside the railing and 56 m behind it. Tap a line below for a close-up. Point the railing side to where the outside of the rig will be. Remember which way the arrow on the hologram points, because every later step refers to it. The feet don\'t have to reach the seabed, because you can\'t see that far down. If you want to continue them anyway, stack Rig 2 under a foot: 20 m of large concrete foundations each.',v:[-.6,1,.5],c:[pl('1a','Rig 1','Hatch and ladder on the railing side','R1'),no('1b','Water height','About 1 m below the top of the concrete foot',0,[[-4,28,3]]),no('1c','Water depth','At least 9 m under the middle of the rig, for the extractors',0,[[0,0,3]])]},
 {g:0,t:'Add the two corners',d:'Stand outside, looking at the railing. Rig 5 goes on the left, Rig 4 on the right, both with the arrow the same way as step 1. If a railing ends up in the middle of the deck, the corners are swapped.',v:[-.35,1,.6],c:[pl('2a','Rig 5','Left corner, oil end','R5'),pl('2b','Rig 4','Right corner, dock end','R4')]},
 {g:0,t:'Add the second row',d:'Turn all three by 180°, so their railings face the other side. From above, each corner sits diagonally across from its twin.',v:[-.35,-1,.75],c:[pl('3a','Rig 4, turned 180°','Oil end','L4'),pl('3b','Rig 1, turned 180°','Middle','L1'),pl('3c','Rig 5, turned 180°','Dock end','L5')]},
 {g:1,t:'Place Nitro 1',d:'Arrow the same way as step 1. Centre it across the join between the two rows, flush with the end of the deck. This becomes the oil end. The machines in every block are already chained by cable, so the first one gets the power for all of them. This needs the Upgraded Power Connectors research (MAM, Caterium).',v:[-1,.65,.75],c:[pl('6a','Nitro 1','4 refineries, crude to heavy oil residue','N1'),no('6b','One crude pipe points out','If you see two pipes at the edge, it is the wrong way round',0,[[-70,0,25.8]])]},
@@ -364,17 +364,17 @@ function scene(){
    m.userData.c=c;m.renderOrder=c==='gla'?4:c==='edge'?3:c==='mach'||c==='lo'?2:0;grp.add(m);
    if(c==='mach'||c==='lo'){const q=new T.Mesh(g,new T.MeshBasicMaterial({colorWrite:false}));q.renderOrder=1;q.userData={c,z:1};grp.add(q)}}   // ghosted machines show only their outside
   sc.add(grp);blocks[id]={g:grp,near:null}}
- const own=(s,id)=>s.c.some(c=>c.F&&c.F.includes(id)),shown=(s,id)=>{const b=born[id];if(s.dry)return s.show.includes(id);if(id[0]==='Q')return false;if(b===undefined||b>st)return false;return !s.show||s.show.includes(id)};
+ const own=(s,id)=>s.c.some(c=>c.F&&c.F.includes(id)),shown=(s,id)=>{const b=born[id];if(s.ov&&sel<0)return id[0]!=='Q';if(s.dry)return s.show.includes(id);if(id[0]==='Q')return false;if(b===undefined||b>st)return false;return !s.show||s.show.includes(id)};
  let mach=true;const user=new T.Group(),made=new T.Group();sc.add(user,made);let pulse=[],flow=[],tags=[];
  const white=new T.Color('#6e6b65'),black=new T.Color('#000000'),full=new T.Color('#ffffff'),half=new T.Color('#767370');
  const lod=()=>{for(const id in blocks){const b=blocks[id];if(id[0]!=='G'||!b.g.visible)continue;const c=b.g.position;const n=Math.hypot(cam.position.x-c.x,cam.position.y-c.y-14,cam.position.z-c.z)<95;if(n!==b.near){b.near=n;for(const m of b.g.children)if(m.userData.on!==undefined){const u=m.userData.c;if(u==='mach'||u==='lo')m.visible=m.userData.on&&(u==='mach')===n}}}};
- const shade=()=>{kick();const s=ST[st],F=s.nw||s.c.flatMap(c=>c.F||[]),place=F.length>0||!!s.nw;sea.visible=!s.dry;grid.visible=!!s.dry;
+ const OV=[.13,.09,.06],shade=()=>{kick();const s=ST[st],F=s.nw||s.c.flatMap(c=>c.F||[]),place=F.length>0||!!s.nw;sea.visible=!s.dry;grid.visible=!!s.dry;
   for(const id in blocks){const b=blocks[id],vis=shown(s,id);b.g.visible=vis;b.near=null;if(!vis)continue;const fresh=F.includes(id)||s.dry||(s.nw&&!s.nw.length);
-   const o=fresh?[1,1,.3]:s.gh&&!F.length?s.gh:place?(s.gp||s.gh||[1,1,.22]):[1,1,.22],pale=!fresh&&o[0]===1&&o[1]===1&&place;
+   const o=fresh?[1,1,.3]:s.ov?OV:s.gh&&!F.length?s.gh:place?(s.gp||s.gh||[1,1,.22]):[1,1,.22],pale=!fresh&&o[0]===1&&o[1]===1&&place;
    for(const m of b.g.children){const c=m.userData.c,w=m.material,big=c==='mach'||c==='lo';let a=big||c==='edge'?o[0]:c==='str'?o[1]:c==='gla'?o[2]:1,on=true;
     if(big||c==='edge')on=mach;if(m.userData.z){m.userData.on=m.visible=on&&a<1;continue}
     if(c==='edge'){on=on&&!pale;a=a<1?a*1.6:.5}
-    if(C[c]&&!fresh&&!pale&&!s.c.some(q=>q.m===c)&&(o[0]<1||o[1]<1))a=.2;
+    if(s.ov&&!fresh){on=on&&c!=='wire';if(C[c])a=.07}else if(C[c]&&!fresh&&!pale&&!s.c.some(q=>q.m===c)&&(o[0]<1||o[1]<1))a=.2;
     m.userData.on=m.visible=on;w.opacity=Math.min(1,a);w.transparent=c==='gla'||c==='edge'||a<1;if(c!=='gla'&&c!=='edge')w.depthWrite=a>=1;
     if(w.emissive&&c!=='gla'){w.emissive.copy(pale?white:black);w.color.copy(pale?half:full)}w.needsUpdate=true}}
   const inside=p=>Object.keys(blocks).some(id=>{const b=BL[id];return blocks[id].g.visible&&Math.abs(p[0]-b[1])<27&&Math.abs(p[1]-b[2])<27&&p[2]>b[3]-4&&p[2]<b[3]+((SZ[b[0]]||[0,0,0,28])[3])+2});
@@ -388,10 +388,12 @@ function scene(){
   const bb=new T.Box3().setFromPoints(pts),c=bb.getCenter(new T.Vector3()),d=V(dir).normalize(),t=new T.PerspectiveCamera(cam.fov,cam.aspect,1,3000);let r=min;
   for(;r<640;r*=1.04){t.position.copy(c).addScaledVector(d,r);t.lookAt(c);t.updateMatrixWorld();if(pts.every(p=>{const q=p.clone().project(t);return Math.abs(q.x)<.86&&q.y<.7&&q.y>-.74&&q.z<1}))break}
   const to=c.clone().addScaledVector(d,r);if(calm||!ready){cam.position.copy(to);ctl.target.copy(c);fly=null}else fly={a:cam.position.clone(),b:to,c:ctl.target.clone(),d:c,t:performance.now()};kick(5000)}
+ // size of the finished rig in step 1: from, to, text
+ const DIM=[[[-90,64,3],[120,64,3],'210 m long'],[[-97,-56,3],[-97,56,3],'112 m wide'],[[72,60,0],[72,60,148],'148 m tall'],[[-90,52,3],[-24,52,3],'66 m',1],[[24,52,3],[120,52,3],'96 m',1]];let dims=new T.Group();
  const span=c=>[...(c.L?c.L.flat().map(V):[]),...(c.Q?c.Q.map(V):[]),...(c.F?corners(c.F):[])];
- const pts=()=>{const s=ST[st],L=sel<0?s.c:[s.c[sel]],P=L.flatMap(span);return P.length?P:corners(Object.keys(blocks).filter(i=>blocks[i].g.visible))};
+ const pts=()=>{const s=ST[st];if(s.ov&&sel<0)return[[-97,-56,0],[-97,64,0],[120,-48,0],[120,64,0],[120,-48,48],[-88,-56,148],[-88,56,148],[72,-56,148],[72,60,148]].map(V);const L=sel<0?s.c:[s.c[sel]],P=L.flatMap(span);return P.length?P:corners(Object.keys(blocks).filter(i=>blocks[i].g.visible))};
  const wide=()=>{const s=ST[st],q=sel<0?null:s.c[sel];return !q&&s.w?s.w:(q?q.F:s.c.some(c=>c.F))?40:q?(q.k==='w'?34:26):40};
- function focus(){const s=ST[st];aim(pts(),s.v,wide());kick();tags.forEach(t=>{t.el.classList.toggle('on',t.i===sel);t.el.textContent=t.i===sel||t.long?t.full:t.i+1;t.w=t.h=0})}
+ function focus(){const s=ST[st];if(s.ov){shade();const q=sel>=0;for(const t of tags)t.no=t.dim?q:!q&&t.i>0;for(const m of pulse)m.visible=q;dims.visible=!q}aim(pts(),s.v,wide());kick();tags.forEach(t=>{t.el.classList.toggle('on',t.i===sel);t.el.textContent=t.i===sel||t.long?t.full:t.i+1;t.w=t.h=0})}
  function step(){
   user.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});user.clear();pulse=[];flow=[];$('tags').textContent='';$('lead').textContent='';tags=[];const s=ST[st],long=s.c.length<4;
   s.c.forEach((c,i)=>{const col=C[c.m];let p;
@@ -403,9 +405,12 @@ function scene(){
    if(c.F&&!p){const b=BL[c.F[c.F.length>>1]],h=(SZ[b[0]]||[0,0,0,39])[3];p=[b[1],b[2],b[3]+h]}
    if(!p||(s.dry&&c.F))return;
    const el=document.createElement('button');el.style.setProperty('--c',col);el.onclick=()=>pick(i);el.setAttribute('aria-label',`${i+1} ${c.n}`);$('tags').append(el);const ln=document.createElementNS('http://www.w3.org/2000/svg','line');$('lead').append(ln);tags.push({p:V(p),el,ln,i,long,full:`${i+1}  ${c.n}`})});
+  dims=new T.Group();user.add(dims);if(s.ov)for(const [a,b,t,thin] of DIM){const A=V(a),B=V(b),d=B.clone().sub(A).normalize(),col=thin?'#1f6f8f':'#14161a',add=(g,p)=>{const m=new T.Mesh(g,new T.MeshBasicMaterial({color:col,depthTest:false,transparent:true}));m.position.copy(p);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d);m.renderOrder=6;dims.add(m)};
+   add(new T.CylinderGeometry(thin?.3:.45,thin?.3:.45,A.distanceTo(B)-4,8),A.clone().add(B).multiplyScalar(.5));const c=new T.ConeGeometry(thin?1.1:1.5,4,12);add(c,B.clone().addScaledVector(d,-2));add(c.clone().rotateX(Math.PI),A.clone().addScaledVector(d,2));
+   const el=document.createElement('button');el.className='blk';el.tabIndex=-1;el.textContent=t;$('tags').append(el);const ln=document.createElementNS('http://www.w3.org/2000/svg','line');$('lead').append(ln);tags.push({p:A.clone().add(B).multiplyScalar(.5),el,ln,i:-9,long:true,dim:true,full:t})}
   shade();focus()}
  let W=0,H=0,ready=false;const size=()=>{const r=$('cv').parentElement.getBoundingClientRect();if(!r.width||!r.height)return;W=r.width;H=r.height;ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();focus();if(ready)ren.render(sc,cam)};
- const place=()=>{const L=[];for(const t of tags){const q=t.p.clone().project(cam);t.x=(q.x+1)/2*W;t.y=(1-q.y)/2*H;t.v=q.z<1;t.w=t.w||t.el.offsetWidth;t.h=t.h||t.el.offsetHeight;L.push(t)}
+ const place=()=>{const L=[];for(const t of tags){if(t.no){t.el.style.visibility='hidden';t.ln.style.display='none';continue}const q=t.p.clone().project(cam);t.x=(q.x+1)/2*W;t.y=(1-q.y)/2*H;t.v=q.z<1;t.w=t.w||t.el.offsetWidth;t.h=t.h||t.el.offsetHeight;L.push(t)}
   L.sort((a,b)=>a.y-b.y);const put=[];
   for(const t of L){let x=Math.max(6,Math.min(W-t.w-6,t.x-t.w/2)),y=Math.max(40,t.y-t.h-22);for(let n=0;n<30;n++){const o=put.find(u=>x<u.x+u.w+4&&x+t.w+4>u.x&&y<u.y+u.h+4&&y+t.h+4>u.y);if(!o)break;y=o.y+o.h+5}
    put.push({x,y,w:t.w,h:t.h});const vis=t.v&&t.y<H+20;t.el.style.visibility=vis?'visible':'hidden';t.el.style.transform=`translate(${x}px,${y}px)`;t.ln.style.display=vis?'':'none';const k={x1:x+t.w/2,y1:y+t.h/2,x2:t.x,y2:t.y};for(const a in k)t.ln.setAttribute(a,k[a].toFixed(1))}};

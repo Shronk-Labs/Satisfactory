@@ -71,6 +71,8 @@ const BL={L:['L',0,0,0],S1:['S',40,0,0]};
 const at=(b,x,y,z)=>[x+BL[b][1],y+BL[b][2],z+BL[b][3]];
 const pL=at('L',-22.8,11,22.85),pE=at('L',20.8,11,22.85),pS=at('S1',1.6,-11,9.85);
 const ST=[
+{t:'The finished factory',d:'The faded model is the whole factory. The solid part is the first block, the refineries. You stand on the input side and look towards the outputs. Keep 32 m free behind the first block for the smelters, all on one level.',v:[-1,-.6,.75],o:{S1:.32},blk:1,dim:'L',first:'First block: refineries',
+ c:[{id:'sp',m:'pole',n:'Space 80 x 24 m, 45 m high',s:'Blocks only. Your own belts and pipes need extra room',F:['L','S1']},{id:'f1',m:'Bauxite',n:'Spot for Alu Low - Refineries x4',s:'At the front, 24 m wide, 48 m long',F:['L']}]},
 {t:'What you need',d:'Amounts per minute. Drone numbers are our estimate, not official: about 217 a minute per drone at 2 km, two drones per port beside the factory. Each drone also needs its own home port at the mine. Longer flights need more.',v:[-1,-.6,1.1],o:{},blk:1,
  c:[{id:'rb',m:'Bauxite',n:'Bauxite 480',s:'Drone works: 2 ports here, 3 drones. Or one direct belt',F:['L']},{id:'rc',m:'Coal',n:'Coal 288',s:'Drone works: 1 port here, 2 drones. Or one direct belt',F:['L']},{id:'rw',m:'Water in',n:'Fresh water 192',s:'Direct pipe. Flying it in needs packaging and unpacking',F:['L']},{id:'rp',m:'Power',n:'Power about 245 MW',s:'Cable from your grid. Calculated, all blocks at full load',F:['L','S1']}]},
 {t:'Place the two blocks',d:'Stand on the input side and look towards the output. Put the smelter block directly behind the refineries, edges touching and side edges in line. Both stand on the same floor height. The blueprints have not been tried in the game yet.',v:[-1,-.6,.9],o:{},blk:1,
@@ -265,13 +267,20 @@ function scene(){
   const bb=new T.Box3().setFromPoints(pts),c=bb.getCenter(new T.Vector3()),d=V(dir).normalize(),t=new T.PerspectiveCamera(cam.fov,cam.aspect,1,2000);let r=min;
   for(;r<400;r*=1.04){t.position.copy(c).addScaledVector(d,r);t.lookAt(c);t.updateMatrixWorld();if(pts.every(p=>{const q=p.clone().project(t);return Math.abs(q.x)<.8&&q.y<.66&&q.y>-.7&&q.z<1}))break}
   const to=c.clone().addScaledVector(d,r);if(calm||!ready){cam.position.copy(to);ctl.target.copy(c);fly=null}else fly={a:cam.position.clone(),b:to,c:ctl.target.clone(),d:c,t:performance.now()};kick(5000)}
- const pts=()=>{const s=ST[st];if(s.blk)return corners(sel<0?Object.keys(BL):s.c[sel].F);const L=sel<0?s.c:[s.c[sel]];const P=L.flatMap(c=>c.P.map(V));
+ const pts=()=>{const s=ST[st];if(s.dim&&sel<0)return corners(Object.keys(BL)).flatMap(p=>[p,p.clone().setX(p.x+(p.x>0?6:-6))]);if(s.blk)return corners(sel<0?Object.keys(BL):s.c[sel].F);const L=sel<0?s.c:[s.c[sel]];const P=L.flatMap(c=>c.P.map(V));
   if(sel<0&&s.near){P.push(...corners([s.near]).filter(p=>p.z>20).map(p=>p.setY(Math.min(p.y,17))))}return P};
  function focus(){const s=ST[st];aim(pts(),s.v,s.blk?40:sel<0?52:36);tags.forEach(t=>t.el.classList.toggle('on',t.i===sel))}
  function step(){
   user.traverse(o=>{o.geometry&&o.geometry.dispose()});user.clear();pulse=[];flow=[];$('tags').textContent='';$('lead').textContent='';tags=[];const s=ST[st];
   const tag=(p,t,c,i,cl)=>{const el=document.createElement('button');el.textContent=t;el.style.setProperty('--c',c);if(cl)el.className=cl;else el.onclick=()=>pick(i);$('tags').append(el);const ln=document.createElementNS('http://www.w3.org/2000/svg','line');$('lead').append(ln);tags.push({p:V(p),el,ln,i})};
-  if(s.blk)for(const [id,z,name] of NAMES)tag(at(id,0,0,z),name,C.pole,-1,'blk');
+  if(s.dim){   // whole factory with its measures, first block solid in its place
+   const q=corners(Object.keys(BL)).map(p=>[-p.z,p.x,p.y]),[a,b]=[Math.min,Math.max].map(f=>[0,1,2].map(i=>f(...q.map(p=>p[i])))),M=new T.MeshBasicMaterial({color:'#1d1f21'}),
+    bar=(u,v,r=.16)=>{const A=V(u),B=V(v),d=B.clone().sub(A),m=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),8),M);m.position.copy(A).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());user.add(m)},
+    dim=(u,v,w,t)=>{bar(u,v);for(const e of[u,v])bar(e.map((n,i)=>n-w[i]*1.6),e.map((n,i)=>n+w[i]*1.6));tag(u.map((n,i)=>(n+v[i])/2),t,C.pole,-1,'blk')},D=4;
+   dim([a[0],a[1]-D,0],[b[0],a[1]-D,0],[0,1,0],`${b[0]-a[0]} m long`);dim([a[0]-D,a[1],0],[a[0]-D,b[1],0],[1,0,0],`${b[1]-a[1]} m wide`);dim([a[0],b[1]+D,0],[a[0],b[1]+D,b[2]],[0,1,0],`${b[2]-a[2]} m high`);
+   user.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(b[1]-a[1],b[2]-a[2],b[0]-a[0])),new T.LineBasicMaterial({color:'#4b4740',transparent:true,opacity:.55})).translateX((a[1]+b[1])/2).translateY((a[2]+b[2])/2).translateZ(-(a[0]+b[0])/2));
+   const f=s.dim,[hx,hy,h]=SIZE[BL[f][0]];tag(at(f,0,0,h),s.first,'#b5482a',1);for(const y of[-hy,hy])bar(at(f,-hx,y,.1),at(f,hx,y,.1),.3);for(const x of[-hx,hx])bar(at(f,x,-hy,.1),at(f,x,hy,.1),.3)}
+  else if(s.blk)for(const [id,z,name] of NAMES)tag(at(id,0,0,z),name,C.pole,-1,'blk');
   else s.c.forEach((c,i)=>{const g=T.BufferGeometryUtils.mergeBufferGeometries(tube(c.P,c.k).map(g=>g.scale(1,1,1))),col=C[c.m];
    user.add(new T.Mesh(g,new T.MeshLambertMaterial({color:col})));const x=new T.Mesh(g,new T.MeshBasicMaterial({color:col,transparent:true,opacity:.35,depthTest:false}));x.renderOrder=5;user.add(x);
    for(const e of c.e){const m=new T.Mesh(new T.SphereGeometry(c.k==='w'?.9:c.e.length>1?.6:1.1,18,12),new T.MeshBasicMaterial({color:'#ffe23d',transparent:true,opacity:.8,depthTest:false}));m.position.copy(V(c.P[e]));m.renderOrder=6;user.add(m);pulse.push(m);

@@ -90,7 +90,7 @@ const sign=n=>D.sign.find(s=>s[1]===n)[0];
 // F lists the machines a check is about, P is a belt or cable you add yourself, A is a plain spot to look at
 const LOW={base:1,shell:0,g0:0,g1:0,g2:0,f1:0,f2:0};
 const ST=[
-{t:'Place the factory',d:'Save your game first, because this blueprint has not been tried in the game yet. The ladder and gates are on the side facing away from the inputs.',v:[-1,-.75,.45],
+{t:'Place the factory',d:'The whole factory is one blueprint. Shown faded is its full size: 42 m long, 34 m wide and 48 m high, frame included. The solid part is the concrete base, 5 by 4 foundations, which goes into the ground. Save your game first, because this blueprint has not been tried in the game yet.',v:[-1,-.75,.45],size:1,
  r:{h:'What has to come in',q:[['Iron ore','382 a minute','Direct Mk.4 belt, or 2 drones into 1 port'],['Coal','188 a minute','Direct Mk.3 belt, or 1 drone into 1 port'],['Power','About 480 MW, plus lights','Direct power line']],
   n:'There are no drone ports in the blueprint. For drones, build 2 ports next to it on the input side, one for ore and one for coal, with a short belt from each to its hole. Each drone also needs its own home port at the mine, so 5 ports in all, 500 MW extra and fuel.',
   u:'Drone numbers are for mines up to 2 km away, at about 216 items a minute per drone. That is an estimate, not an official figure. The drone\'s home port shows the real rate after its first round trip.'},
@@ -384,11 +384,13 @@ function scene(){
   const m=new T.Mesh(new T.PlaneGeometry(3,.5),new T.MeshBasicMaterial({map:new T.CanvasTexture(c)}));m.position.copy(V([p[0]-.12,p[1],p[2]]));m.userData={g:'in',c:'sign',z:0};m.renderOrder=5;sc.add(m);parts.push(m)}
  window.__tri=Math.round(tri);
  let mach=true,walls=true;const user=new T.Group();sc.add(user);let pulse=[],flow=[],tags=[],runs=[];
+ const faded=()=>sel<0||['sink','gap'].includes(ST[st].c[sel].id);
  const shade=()=>{return;const s=ST[st],fl=s.pw&&sel>=0?s.c[sel].fl:-1,o=fl>=0?{base:fl?0:1,shell:0,g0:fl===1?1:0,g1:fl===2?1:0,g2:0,f0:+(fl===0),f1:+(fl===1),f2:+(fl===2)}:s.o||{};for(const m of parts){const {g,c,z,e,y}=m.userData;let a=1;
    if(g==='L'&&s.pw)a=0;else if(g==='L'){const inM=!s.m||s.m.includes(c),fs=String(z).split('').map(Number);a=inM?1:s.o===LOW||s.lo?0:.25;if(s.near)a=inM&&Math.max(...fs)<1?1:0;
     if(s.o===LOW&&Math.min(...fs)>0)a=0;if(s.lo===1&&!(Math.min(...fs)<=1&&Math.max(...fs)>=1))a=0;if(s.lo===2&&Math.max(...fs)<2)a=0;}
    else if(g==='wire')a=s.pw?(fl>=0?+(z==fl||z==='r'):+(z!=='l')):s.m?0:.5;else if(g==='in')a=s.lo||fl>0?0:1;else if(/^c/.test(g))a=s.pw?(fl>=0?.4*(g==='c'+fl):0):o.shell??1;else a=o[g]??1;
    if(s.near&&/^f/.test(g))a*=.35;
+   if(s.size&&faded()&&g!=='base'&&g!=='in')a*=g==='shell'?c==='glass'?.6:.38:.14;   // step 1: the finished factory faded, its base solid
    if(g==='shell'&&!walls)a=0;if(c==='mac'&&!mach)a=0;
    if(y){m.visible=a>.01;continue}
    if(c==='glass'){a*=g==='shell'?.22:.5;if(e)a*=.5}if(e&&c==='mac')a*=.3;if(e&&c==='slab')a*=.5;
@@ -402,11 +404,11 @@ function scene(){
   for(;r<300;r*=1.04){t.position.copy(c).addScaledVector(d,r);t.lookAt(c);t.updateMatrixWorld();if(pts.every(p=>{const q=p.clone().project(t);return Math.abs(q.x)<.9&&q.y<.72&&q.y>-.76&&q.z<1}))break}
   const to=c.clone().addScaledVector(d,r);if(calm||!ready){cam.position.copy(to);ctl.target.copy(c);fly=null}else fly={a:cam.position.clone(),b:to,c:ctl.target.clone(),d:c,t:performance.now()}}
  const cp=c=>c.F?c.F.flatMap(m=>corners(...bounds(m))):c.P?c.P.map(V).concat(V([c.P[1][0],c.P[1][1],c.P[1][2]+4])):c.A?corners(c.A.map(v=>v-c.r/2),c.A.map(v=>v+c.r/2)):corners([-21,-17,0],[21,17,48]);
- const all=s=>s.near?corners([-30,-17,11],[-18,0,22]):s.o===LOW?corners([-20,-16,12],[20,16,20]):s.lo===1?corners([-20,-16,24],[20,16,31]):s.lo===2?corners([-20,-16,36],[20,16,46]):corners([-21,-17,0],[21,17,48]);
+ const all=s=>s.size?corners([-25,-21,0],[25,17,48]):s.near?corners([-30,-17,11],[-18,0,22]):s.o===LOW?corners([-20,-16,12],[20,16,20]):s.lo===1?corners([-20,-16,24],[20,16,31]):s.lo===2?corners([-20,-16,36],[20,16,46]):corners([-21,-17,0],[21,17,48]);
  const view=()=>{const s=ST[st],c=s.c[sel];return[sel<0?all(s):cp(c),sel>=0&&c.v||s.v]};
  function focus(){if(window.VW)VW();return;
   if(ST[st].pw){const f=sel<0?-1:ST[st].c[sel].fl;shade();user.children.forEach(o=>o.visible=f<0?!o.isLineSegments:o.userData.fl===f);tags.forEach(t=>{t.off=sel>=0&&t.fl!==f;t.el.style.display=t.off?'none':''})}
-  const [p,d]=view();aim(p,d,sel<0?30:16);tags.forEach(t=>t.el.classList.toggle('on',t.i===sel));ready&&run()}
+  if(ST[st].size){shade();user.children.forEach(o=>{if(o.userData.dim)o.visible=faded()})}const [p,d]=view();aim(p,d,sel<0?30:16);tags.forEach(t=>t.el.classList.toggle('on',t.i===sel));ready&&run()}
  function step(){
   user.traverse(o=>{o.geometry&&o.geometry.dispose()});user.clear();pulse=[];flow=[];runs=[];$('tags').textContent='';$('lead').textContent='';tags=[];const s=ST[st];
   const tag=(p,t,c,i)=>{const el=document.createElement('button'),n=document.createElement('u');n.textContent=i+1;el.append(n,t);el.style.setProperty('--c',c);el.onclick=()=>pick(i);$('tags').append(el);const ln=document.createElementNS('http://www.w3.org/2000/svg','line');$('lead').append(ln);tags.push({p:V(p),el,ln,i,fl:s.c[i].fl})};
@@ -421,7 +423,16 @@ function scene(){
   if(s.m&&!calm)for(const l of D.line)if(l[1]==='b'&&s.m.includes(l[0])&&parts.some(m=>m.userData.g==='L'&&m.userData.c===l[0]&&m.userData.z==String(l[5])))if(s.near||(s.lo?l[5]===s.lo:l[5]===0)){let n=0;for(let i=1;i<l[2].length;i++)n+=Math.hypot(...l[2][i].map((v,j)=>v-l[2][i-1][j]));runs.push([l[2],n])}
   for(const [P,n] of runs){const Q=P.map(p=>V([p[0],p[1],p[2]+.6])),k=Math.max(1,Math.round(n/5));for(let j=0;j<k;j++)flow.push({Q,n,o:j/k})}
   if(flow.length){const g=new T.ConeGeometry(.38,1.05,8).rotateX(Math.PI/2);arrows=new T.InstancedMesh(g,new T.MeshBasicMaterial({color:'#ffffff'}),flow.length);arrows.frustumCulled=false;arrows.renderOrder=3;user.add(arrows)}else arrows=null;
+  if(s.size)dims();
   shade();focus()}
+ // overall size: three measured lines round the building, in metres
+ function dims(){const K_='#16181b',ln=(a,b,w=.16)=>{const g=box(a.map((v,i)=>Math.min(v,b[i])-w),a.map((v,i)=>Math.max(v,b[i])+w));const m=new T.Mesh(g,new T.MeshBasicMaterial({color:K_}));m.userData.dim=1;user.add(m)};
+  const say=(t,p)=>{const c=document.createElement('canvas');c.width=256;c.height=96;const x=c.getContext('2d');x.fillStyle=K_;x.beginPath();x.roundRect(4,4,248,88,14);x.fill();x.fillStyle='#fff';x.font='700 64px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,128,51);
+   const m=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));m.userData.dim=1;{const k=W<560?1.7:1.1;m.scale.set(9*k,3.4*k,1)}m.position.copy(V(p));m.renderOrder=7;user.add(m)};
+  const x=20.9,y=16.9,X=-x-3,Y=-y-3,e=1;
+  ln([-x,Y,.2],[x,Y,.2]);ln([X,-y,.2],[X,y,.2]);ln([x+3,-y,0],[x+3,-y,48]);
+  for(const q of[-x,x])ln([q,Y-e,.2],[q,Y+e,.2]);for(const q of[-y,y])ln([X-e,q,.2],[X+e,q,.2]);for(const q of[0,48])ln([x+3-e,-y,q],[x+3+e,-y,q]);
+  say('42 m',[0,Y,.2]);say('34 m',[X,0,.2]);say('48 m',[x+3,-y,26])}
  let arrows=null;const dum=new T.Object3D();
  const move=n=>{if(!arrows)return;flow.forEach((f,i)=>{let d=((n/1000*4.5/f.n+f.o)%1)*f.n,j=1;for(;j<f.Q.length-1;j++){const l=f.Q[j].distanceTo(f.Q[j-1]);if(d<=l)break;d-=l}const a=f.Q[j-1],b=f.Q[j],l=a.distanceTo(b)||1;dum.position.lerpVectors(a,b,Math.min(1,d/l));dum.lookAt(b.clone().addScaledVector(b.clone().sub(a),1));dum.updateMatrix();arrows.setMatrixAt(i,dum.matrix)});arrows.instanceMatrix.needsUpdate=true};
  let W=0,H=0,ready=false;const size=()=>{const r=$('cv').parentElement.getBoundingClientRect();if(!r.width||!r.height)return;W=r.width;H=r.height;ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();focus();wake()};
