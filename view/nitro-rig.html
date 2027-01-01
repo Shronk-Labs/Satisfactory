@@ -167,7 +167,9 @@ function VIEW(o){   // o: T, V, aim, redraw, dir, colour(name), blocksTitle, ord
  const draw=()=>{const G=['Machines','Belts','Pipes','Power','Building','Surroundings'].filter(g=>comp.has(g));if(G.length!==comp.size)throw Error('unknown layer group');
   $('lay').innerHTML=`<header><h2>Layers</h2><button id="all">Show all</button></header>`+G.map(g=>{const L=[...comp.get(g)].sort((a,b)=>a[0]<b[0]?-1:1);if(L.length===1)return `<div class="gr">${row([L[0][1]],g==='Belts'||g==='Pipes'?g+': '+L[0][0].toLowerCase():L[0][0],o.colour(L[0][0]),'hd')}</div>`;
    const op=!small&&L.length<9;return `<div class="gr">${row(L.map(l=>l[1]),g,'','hd',op?'o':'c')}<div class="ch" ${op?'':'hidden'}>${L.map(([n,k])=>row([k],n,o.colour(n),'')).join('')}</div></div>`}).join('')
-   +`<div class="tt"><h3>${o.blocksTitle}</h3><button data-a="${esc(all(1).join('~'))}" aria-label="Show all ${esc(o.blocksTitle)}">All</button></div><div class="gr">${o.order.filter(b=>blk.has(b)).map(b=>row(['b|'+b],b,'','')).join('')}</div>`};
+   +`<div class="tt"><h3>${o.blocksTitle}</h3><button data-a="${esc(all(1).join('~'))}" aria-label="Show all ${esc(o.blocksTitle)}">All</button></div>`
+   +(o.groups?o.groups.map(([t,L])=>[t,L.filter(b=>blk.has(b))]).filter(g=>g[1].length).map(([t,L])=>{const op=!small&&L.length<9;return `<div class="gr">${row(L.map(b=>'b|'+b),t,'','hd',op?'o':'c')}<div class="ch" ${op?'':'hidden'}>${L.map(b=>row(['b|'+b],b.split(': ').pop(),'','')).join('')}</div></div>`}).join('')
+   :`<div class="gr">${o.order.filter(b=>blk.has(b)).map(b=>row(['b|'+b],b,'','')).join('')}</div>`)};
  const sync=()=>{$('lay').querySelectorAll('input').forEach(e=>{const k=e.dataset.k.split('~'),n=k.filter(q=>!off.has(q)).length;e.checked=n===k.length;e.indeterminate=n>0&&n<k.length});show()};
  const all=b=>b?[...blk.values()]:[...comp.values()].flatMap(m=>[...m.values()]);
  const go=()=>{for(const b of blk.keys())if(!o.order.includes(b))throw Error('block without a name: '+b);(o.off||[]).forEach(b=>off.add('b|'+b));draw();
