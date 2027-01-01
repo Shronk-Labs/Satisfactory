@@ -1,0 +1,22 @@
+{
+  "name": "Example Factory",
+  "author": "the name to credit on the page",
+  "sub": "Two blueprints, 12 machines on one floor",
+  "out": ["10", "computers a minute"],
+  "needs": [
+    ["Plastic", "160", "Mk.3 belt or faster, left hole. By drone: about 1, for a source up to 2 km away (an estimate)"],
+    ["Power", "300 MW", "One line to the pole at the input side"]
+  ],
+  "size": "40 by 32 m, 16 m tall",
+  "recipes": "Caterium Computer. The rest are standard.",
+  "prints": [["Example 1 - Assemblers", 2], ["Example 2 - Output", 1]],
+  "steps": [
+    ["Place the blocks", "Stand on the input side and look towards the output. Place Example 1 twice, side by side, then Example 2 behind them."],
+    ["Join the belts", "One Mk.3 belt from each Example 1 to Example 2, 2 m up."],
+    ["Power", "One line from your grid to the pole at the input side."],
+    ["Feed it", "Start the plastic belt last."]
+  ],
+  "notes": ["Set the smart splitter in Example 2 by hand: left is overflow."],
+  "game": "1.2.6",
+  "tested": "Not placed in the game yet"
+}

@@ -1,0 +1,1 @@
+Put the .sbp and .sbpcfg files here, then delete this file.
