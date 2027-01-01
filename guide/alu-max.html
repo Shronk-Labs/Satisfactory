@@ -93,7 +93,7 @@ let st=0,sel=-1,G=null;try{st=Math.max(0,Math.min(ST.length-1,+localStorage.getI
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
 function panel(){
  const s=ST[st];$('ttl').textContent=s.t;$('txt').textContent=s.d;
- $('list').innerHTML=s.c.map((c,i)=>`<li class="${i===sel?'on':''}"><button role="checkbox" aria-checked="${!!done[c.id]}" aria-label="Done: ${c.n}" data-t="${i}"><span class="tick"></span></button><button class="go" data-g="${i}"><u style="background:${C[c.m]}">${i+1}</u><span><b>${c.n}${c.P&&c.m!=='Power'?' a minute':''}</b><span>${c.s}</span></span></button></li>`).join('');
+ $('list').innerHTML=s.c.map((c,i)=>`<li class="${i===sel?'on':''}"><button role="checkbox" aria-checked="${!!done[c.id]}" aria-label="Done: ${c.n}" data-t="${i}"><span class="tick"></span></button><button class="go" data-g="${i}"><u style="background:${C[c.m]}">${i+1}</u><span><b>${c.n}${c.P&&c.m!=='Power'&&!c.q?' a minute':''}</b><span>${c.s}</span></span></button></li>`).join('');
  $('bar').innerHTML=ST.map((q,i)=>`<button data-s="${i}" aria-label="Step ${i+1}: ${q.t}" class="${i===st?'on':q.c.every(c=>done[c.id])?'done':''}"><i></i></button>`).join('');
  $('prev').disabled=!st;$('next').disabled=st===ST.length-1;$('next').textContent=st<ST.length-1?'Next step':'Last step';
 }
