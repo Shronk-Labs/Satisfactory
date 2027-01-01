@@ -18,4 +18,6 @@ Each zip has the blueprint files, the instruction manual (it works offline) and 
 
 Made for game version 1.2.6. The blueprints were checked by script only and have not been tried in the game yet, so save first.
 
+Want to add a factory of your own? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 Fan-made. Not affiliated with Coffee Stain Studios. The guides use [three.js](https://threejs.org) (MIT licence).
