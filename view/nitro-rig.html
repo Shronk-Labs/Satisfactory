@@ -58,10 +58,10 @@ nav button{min-height:46px;border-radius:4px;font-weight:700;font-size:17px;back
 [hidden]{display:none!important}#tags,#lead,#old,main h1{display:none}
 aside{padding:0!important;gap:0!important}#lay{overflow-y:auto;padding:12px 14px 16px;flex:1 1 auto}
 #lay>header{display:flex;align-items:center;gap:8px;margin-bottom:8px}#lay h2{flex:1}#lay>header button{min-height:44px;padding:0 14px;border-radius:4px;background:#fff;font-weight:600}
-#lay h3{margin:16px 0 6px;font-size:17px;line-height:1.1}
+.tt{display:flex;align-items:center;margin:12px 0 4px}.tt button{min-height:44px;min-width:52px;padding:0 14px;border-radius:4px;background:#fff;font-weight:600}#lay h3{flex:1;margin:0;font-size:17px;line-height:1.1}
 .gr{background:#fff;border-radius:4px;margin-bottom:4px;overflow:hidden}
 .rw{display:flex;align-items:stretch;min-height:44px}.rw label{flex:1;display:flex;align-items:center;gap:10px;padding:6px 4px 6px 12px;cursor:pointer;line-height:1.2}
-.hd label{font-weight:700}.rw button{min-width:52px;padding:0 10px;font-size:14px;font-weight:600}.rw button:hover{background:#1d1f2114}
+.hd label{font-weight:700}.rw button{min-width:46px;padding:0 9px;font-size:14px;font-weight:600}.rw button:hover{background:#1d1f2114}
 .ch{border-top:1px solid #1d1f2126}.ch .rw{min-height:40px}.ch label{padding-left:26px}
 .rw i{width:14px;height:14px;border-radius:3px;flex:none}
 .rw input{appearance:none;width:22px;height:22px;margin:0;flex:none;border:2px solid var(--ink);border-radius:3px;background:#fff;display:grid;place-items:center;cursor:pointer}
@@ -69,7 +69,7 @@ aside{padding:0!important;gap:0!important}#lay{overflow-y:auto;padding:12px 14px
 .rw input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .rw input:indeterminate::after{content:"";width:10px;height:3px;background:#fff}
 .rw input:focus-visible{outline:3px solid #1c6fd0;outline-offset:2px}
-.hd .ex{min-width:64px}
+.hd .ex{min-width:54px}
 body.wide{grid-template:minmax(0,1fr)/minmax(0,1fr)!important}body.wide aside{display:none}
 @media(max-width:799px){aside{max-height:44vh}}
 </style></head><body>
@@ -163,16 +163,16 @@ function VIEW(o){   // o: T, V, aim, redraw, dir, colour(name), blocksTitle, ord
  const fit=d=>{const P=pts();if(P.length)o.aim(P,d,10);o.redraw()};
  window.VW=()=>{if(!moved)fit(o.dir)};
  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),small=matchMedia('(max-width:799px)').matches;
- const row=(ks,name,c,cls,ex)=>`<div class="rw ${cls}"><label><input type="checkbox" data-k="${esc(ks.join('~'))}">${c?`<i style="background:${c}"></i>`:''}<span>${esc(name)}</span></label><button data-o="${esc(ks.join('~'))}" aria-label="Show only ${esc(name)}">Only</button>${ex?`<button class="ex" aria-expanded="${ex==='o'}">${ex==='o'?'Less':'More'}</button>`:''}</div>`;
+ const row=(ks,name,c,cls,ex)=>`<div class="rw ${cls}"><label><input type="checkbox" data-k="${esc(ks.join('~'))}">${c?`<i style="background:${c}"></i>`:''}<span>${esc(name)}</span></label>${cls==='hd'&&ks.length>1?`<button data-a="${esc(ks.join('~'))}" aria-label="Show all ${esc(name)}">All</button>`:''}<button data-o="${esc(ks.join('~'))}" aria-label="Show only ${esc(name)}">Only</button>${ex?`<button class="ex" aria-expanded="${ex==='o'}">${ex==='o'?'Less':'More'}</button>`:''}</div>`;
  const draw=()=>{const G=['Machines','Belts','Pipes','Power','Building','Surroundings'].filter(g=>comp.has(g));if(G.length!==comp.size)throw Error('unknown layer group');
   $('lay').innerHTML=`<header><h2>Layers</h2><button id="all">Show all</button></header>`+G.map(g=>{const L=[...comp.get(g)].sort((a,b)=>a[0]<b[0]?-1:1);if(L.length===1)return `<div class="gr">${row([L[0][1]],g==='Belts'||g==='Pipes'?g+': '+L[0][0].toLowerCase():L[0][0],o.colour(L[0][0]),'hd')}</div>`;
    const op=!small&&L.length<9;return `<div class="gr">${row(L.map(l=>l[1]),g,'','hd',op?'o':'c')}<div class="ch" ${op?'':'hidden'}>${L.map(([n,k])=>row([k],n,o.colour(n),'')).join('')}</div></div>`}).join('')
-   +`<h3>${o.blocksTitle}</h3><div class="gr">${o.order.filter(b=>blk.has(b)).map(b=>row(['b|'+b],b,'','')).join('')}</div>`};
+   +`<div class="tt"><h3>${o.blocksTitle}</h3><button data-a="${esc(all(1).join('~'))}" aria-label="Show all ${esc(o.blocksTitle)}">All</button></div><div class="gr">${o.order.filter(b=>blk.has(b)).map(b=>row(['b|'+b],b,'','')).join('')}</div>`};
  const sync=()=>{$('lay').querySelectorAll('input').forEach(e=>{const k=e.dataset.k.split('~'),n=k.filter(q=>!off.has(q)).length;e.checked=n===k.length;e.indeterminate=n>0&&n<k.length});show()};
  const all=b=>b?[...blk.values()]:[...comp.values()].flatMap(m=>[...m.values()]);
  const go=()=>{for(const b of blk.keys())if(!o.order.includes(b))throw Error('block without a name: '+b);(o.off||[]).forEach(b=>off.add('b|'+b));draw();
   $('lay').onchange=e=>{for(const k of e.target.dataset.k.split('~'))e.target.checked?off.delete(k):off.add(k);sync()};
-  $('lay').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='all'){off.clear();sync()}else if(b.dataset.o){const k=b.dataset.o.split('~'),A=all(k[0].startsWith('b|'));A.forEach(q=>off.add(q));k.forEach(q=>off.delete(q));sync()}
+  $('lay').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='all'){off.clear();sync()}else if(b.dataset.a){b.dataset.a.split('~').forEach(q=>off.delete(q));sync()}else if(b.dataset.o){const k=b.dataset.o.split('~'),A=all(k[0].startsWith('b|'));A.forEach(q=>off.add(q));k.forEach(q=>off.delete(q));sync()}
    else{const c=b.closest('.gr').querySelector('.ch');c.hidden=!c.hidden;b.textContent=c.hidden?'More':'Less';b.setAttribute('aria-expanded',!c.hidden)}};
   $('home').onclick=()=>{moved=false;fit(o.dir)};$('top').onclick=()=>{moved=true;fit([-.02,0,1])};
   $('full').onclick=()=>{const w=document.body.classList.toggle('wide');$('full').setAttribute('aria-pressed',!w)};
