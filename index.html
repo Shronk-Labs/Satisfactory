@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Satisfactory blueprint library</title>
+<meta name="description" content="Satisfactory blueprint factories to browse and download, each with a step-by-step 3D building guide, a parts list and its blueprint files.">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="vendor/saira.css">
+<style>
+:root{color-scheme:light;--ink:#1d1f21;--or:#f59342;--bg:#d9d6cf}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.4 "Saira Semi Condensed","Arial Narrow",Arial,sans-serif;overflow:hidden}
+button,a{font:inherit;color:inherit;touch-action:manipulation}button{border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid #1c6fd0;outline-offset:-3px}
+#top{display:flex;align-items:center;gap:8px;height:52px;flex:none;background:var(--or);padding:0 12px}
+h1{font-size:22px;line-height:1.1;font-weight:700;margin:0 4px;white-space:nowrap}
+#back,#facts,#guides button,#alone{min-height:44px;padding:0 12px;border-radius:4px;font-weight:600;white-space:nowrap}
+#back{background:var(--ink);color:#fff}
+#facts,#guides button{background:#fff}#facts[aria-pressed=true],#guides [aria-pressed=true]{background:var(--ink);color:#fff}
+#guides{display:flex;gap:4px}
+#pick{font:inherit;font-weight:700;font-size:18px;color:inherit;height:44px;border:0;border-radius:4px;background:transparent;padding:0 4px;flex:0 1 auto;max-width:240px;text-overflow:ellipsis;cursor:pointer}
+#sp{flex:1}#alone{display:flex;align-items:center}
+/* shelf */
+#shelf{flex:1;overflow-y:auto;display:grid;align-content:start;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:3px;background:var(--ink)}
+.tile{min-height:max(290px,calc(50vh - 62px));display:grid;grid-template-columns:minmax(0,11fr) minmax(0,12fr);text-align:start;text-decoration:none;background:var(--f);overflow:hidden;position:relative}
+.tile>div{padding:22px 0 20px 24px;display:flex;flex-direction:column;align-items:flex-start;z-index:1}
+.tile h2{font-size:clamp(24px,2.3vw,36px);line-height:1.05;margin:0 0 6px;font-weight:700}
+.tile p{margin:0 0 14px}.tile b{display:block;font-size:clamp(34px,3.6vw,56px);line-height:1;font-weight:700}
+.tile span{font-weight:500}
+.tile nav{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}.tile nav a,#get{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:4px;font-weight:600;text-decoration:none;white-space:nowrap}
+.go{background:var(--or)}.go::after{content:"";position:absolute;inset:0}.dl,#get{background:#fff;z-index:2}.tile>div{position:static}.tile nav a:hover,.tile:hover .go:not(:has(~.dl:hover)),#get:hover{background:var(--ink);color:#fff}
+#shelf footer{grid-column:1/-1;background:var(--ink);color:#fff;padding:16px 24px 20px}@media(max-width:760px){#sp{display:none}#get{margin-left:auto}#facts,#get,#back{padding:0 10px}}#git{display:flex;align-items:center;min-height:44px;font-weight:600}
+.tile img{-webkit-mask-image:linear-gradient(90deg,#0000,#000 12%);mask-image:linear-gradient(90deg,#0000,#000 12%);position:absolute;right:0;top:0;width:54%;height:100%;object-fit:contain;object-position:center}
+.need{margin:12px 0 14px;padding:0;list-style:none}
+@media(min-width:1001px){.tile:nth-last-child(2):nth-child(odd){grid-column:1/-1;grid-template-columns:minmax(0,2fr) minmax(0,5fr)}.tile:nth-last-child(2):nth-child(odd) img{width:68%}}
+@media(max-width:1000px){#shelf{grid-template-columns:minmax(0,1fr)}.tile b{font-size:38px}}
+@media(max-width:520px){.tile>div{padding:18px 0 16px 16px}.tile{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tile img{width:52%}}
+/* companion */
+#stage>iframe{border:0;display:block}
+#stage>#err{position:absolute;inset:auto 12px 56px;width:auto;height:auto;z-index:2;background:#fff;border:2px solid var(--ink);border-radius:4px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#err span{flex:1 1 200px}#err button,#err a{min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:4px;font-weight:600;text-decoration:none;background:var(--or)}
+#comp{flex:1;display:flex;min-height:0}
+#stage{flex:1;position:relative;background:var(--bg);min-height:0}
+#stage>div,#stage>iframe{position:absolute;inset:0;width:100%;height:100%}
+.wait{height:100%;display:grid;place-content:center;justify-items:center;gap:12px;padding:16px;text-align:center}
+.wait a{background:var(--ink);color:#fff;border-radius:4px;padding:11px 18px;font-weight:600;text-decoration:none}
+#sheet{width:320px;flex:none;overflow-y:auto;background:#fff;padding:18px 18px 28px;border-right:3px solid var(--ink)}
+#sheet.full{width:auto;flex:1;border:0;columns:320px auto;column-gap:40px;padding:24px}
+#sheet.full section,#sheet.full img{break-inside:avoid}
+#sheet>img{display:none}#sheet.full>img{display:block;width:100%;max-width:440px;max-height:46vh;object-fit:contain;background:none}
+#sheet h3{font-size:20px;line-height:1.1;margin:0 0 6px}#sheet section{padding-bottom:20px}
+#sheet p{margin:0 0 8px;max-width:60ch}#sheet ul{list-style:none;margin:0;padding:0}
+#sheet li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid #1d1f2126}
+#sheet li b{flex:none;font-weight:700;white-space:nowrap}#sheet small{display:block;font-size:14px;color:#55585c}
+#sheet .n li{display:block}
+#sheet label{display:flex;gap:10px;align-items:center;flex:1;min-height:34px;cursor:pointer}
+#sheet input{appearance:none;width:22px;height:22px;margin:0;flex:none;border:2px solid var(--ink);border-radius:3px;background:#fff}
+#sheet input:checked{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9l4 4 7-8' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E")}
+#sheet label b{margin-left:auto}#sheet label:has(:checked){opacity:.5}
+#clr{text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0}
+.todo{background:var(--or);padding:10px 12px!important;margin-bottom:20px;border-radius:4px}
+@media(max-width:760px){#top{padding:0 8px;gap:6px}#guides{background:var(--or);padding:0 8px 6px}#guides button{flex:1}#alone{display:none}#back,#facts{flex:none}#sheet{width:auto;flex:1;border:0}#comp:has(#sheet:not([hidden])) #stage{display:none}#pick{font-size:16px;padding:0}}
+</style></head><body>
+<header id="top"><h1 id="ttl">Satisfactory blueprint library</h1><button id="back" hidden>Library</button><select id="pick" aria-label="Factory" hidden></select><div id="guides" hidden></div><button id="facts" aria-pressed="false" hidden>Facts</button><div id="sp"></div><a id="alone" hidden>Open alone</a><a id="get" download hidden>Download</a><a id="git" href="https://github.com/casperjpotter-lab/Satisfactory">GitHub</a></header>
+<main id="shelf"></main>
+<main id="comp" hidden><div id="sheet" hidden></div><div id="stage"></div></main>
+<script>
+{
+const F=[{"id":"alu-max","name":"Aluminium, maximum","sub":"10 refineries and 5 smelter blocks","field":"#d9d6cf","out":["2,160","aluminium ingots a minute"],"guides":[{"n":"3D guide","url":"guide/alu-max.html","file":"guide/alu-max.html"}],"needs":[["Bauxite","2,400"],["Coal","1,440"],["Fresh water","960","Two pipes of 480"]],"size":"56 m wide, 80 m long, 45 m tall","recipes":"Sloppy Alumina, Aluminum Scrap, Pure Aluminum Ingot","notes":["Block B must have its coal before A starts. Join fresh water last.","With only 2,000 bauxite and 1,200 coal, set the two Sloppy Alumina refineries in A to 200%. That gives 1,800 ingots.","Put an overflow sink on each ingot belt, so scrap never backs up."],"prints":[["Alu Max A - Fresh Side",1],["Alu Max B - Waste Side",1],["Alu Smelter x6",5]],"parts":[["Concrete",1008],["Ficsite Trigon",625],["Time Crystal",625],["Copper Sheet",538],["Steel Pipe",316],["Steel Beam",288],["Wire",240],["Iron Rod",200],["Plastic",174],["Cable",164],["Iron Plate",151],["Power Shard",120],["Motor",104],["Encased Industrial Beam",100],["Quartz Crystal",63],["Rubber",24],["High-Speed Connector",16],["Heavy Modular Frame",2]],"pn":"Includes all 120 Power Shards. Not included: belts, pipes and cables you draw between the blueprints.","zip":["downloads/alu-max.zip","0.3 MB"]},
+{"id":"alu-low","name":"Aluminium, low","sub":"4 refineries and 1 smelter block","field":"#d9d6cf","out":["432","aluminium ingots a minute"],"guides":[{"n":"3D guide","url":"guide/alu-low.html","file":"guide/alu-low.html"}],"needs":[["Bauxite","480","Mk.4 belt or faster"],["Coal","288","Mk.4 belt or faster"],["Fresh water","192","Mk.1 or Mk.2 pipe"]],"size":"24 m wide, 80 m long, 45 m tall","recipes":"Sloppy Alumina, Aluminum Scrap, Pure Aluminum Ingot","notes":["Join coal and bauxite first and the water last.","The scrap belt between the two blocks has to be Mk.6.","Put an overflow sink on the ingot belt. If scrap stops, the water loop stops too."],"prints":[["Alu Low - Refineries x4",1],["Alu Smelter x6",1]],"parts":[["Concrete",336],["Copper Sheet",193],["Ficsite Trigon",183],["Time Crystal",183],["Steel Pipe",128],["Steel Beam",90],["Plastic",64],["Cable",49],["Wire",48],["Iron Rod",44],["Motor",42],["Iron Plate",42],["Encased Industrial Beam",40],["Power Shard",20],["Quartz Crystal",18],["Rubber",12],["High-Speed Connector",8],["Heavy Modular Frame",1]],"pn":"Includes all 20 Power Shards. Not included: belts, pipes and cables you draw between the blueprints.","zip":["downloads/alu-low.zip","0.3 MB"]},
+{"id":"nitro-rig","name":"Nitro rig","sub":"Rocket fuel power plant on an oil rig","field":"#c4e2f1","out":["70 GW","of power, about, for one rig"],"guides":[{"n":"3D guide","url":"guide/nitro-rig.html","file":"guide/nitro-rig.html"},{"n":"Picture manual","url":"guide/nitro-manual/index.html","file":"guide/nitro-manual/index.html"}],"needs":[["Crude oil","300"],["Water","800"],["Sulfur","800"],["Coal","400"],["Nitrogen gas","600","The limit of one Mk.2 pipe"],["Power to start","4 GW","At least"]],"size":"Three generator floors, 160 by 112 m, flat roof 148 m above the feet. Nothing stands above the drone docks","recipes":"Heavy Oil Residue, Diluted Fuel, Nitro Rocket Fuel","notes":["Two rigs use one fully overclocked pure crude node.","All 120 generators run at 235%, 587.5 MW each.","The water extractors need water at least 9 m deep under the middle.","Test-place Rig 1, Nitro 1 next to Nitro 2, and Supply 1 before you gather everything."],"prints":[["Rig 1 - Platform",2],["Rig 4 - Corner Left",2],["Rig 5 - Corner Right",2],["Nitro 1 - Oil to HOR",1],["Nitro 2 - Diluted Fuel",1],["Nitro 3 - Nitro Rocket Fuel",1],["Supply 1 - Water Pair",2],["Rig 12 - Oil End Strip Right",1],["Rig 3 - Upper Deck Strip",1],["Rig 8 - Upper Strip Left",1],["Rig 11 - Oil End Strip Left",1],["Rig 14 - Upper Deck Strip Mirrored",1],["Rig 9 - Upper Strip Right",1],["Rig 6 - Helipad",1],["Rig 10 - Fuel Dock",1],["Supply 2 - Nitrogen Riser",1],["Supply 3 - Crude Riser",1],["Rig 13 - Side Eave",6],["Rig 17 - Oil Edge Middle",1],["Rig 16 - Oil Edge",2],["Nitro 4 - Generators x4",22],["Nitro 5 - Generators x2",11],["Nitro 6 - Generators x4 Outlet A",1],["Nitro 7 - Generators x4 Outlet B",1],["Nitro 8 - Generators x2 Outlet",1],["Mine 1 - Drone Loader",7],["Rig 2 - Leg Extension","optional"]],"parts":[["Concrete",10245],["Quickwire",9400],["Copper Sheet",6619],["Rubber",6037],["Steel Beam",5645],["Motor",2006],["Encased Industrial Beam",1934],["Plastic",1100],["Aluminum Casing",950],["Cable",901],["Iron Rod",810],["Wire",736],["Alclad Aluminum Sheet",550],["Ficsite Trigon",413],["Time Crystal",413],["Power Shard",396],["Heavy Modular Frame",303],["High-Speed Connector",274],["Reinforced Iron Plate",179],["Steel Pipe",174],["Quartz Crystal",155],["Iron Plate",131],["Radio Control Unit",110],["Computer",80],["AI Limiter",42],["Rotor",40],["Crystal Oscillator",2]],"pn":"For one rig with its 7 mine loaders and all 396 Power Shards. Not included: Rig 2, the drones, and the pipes, belts and cables you draw by hand.","zip":["downloads/nitro-rig.zip","9.5 MB"]},
+{"id":"nuclear-set","name":"Nuclear set","sub":"15 reactors, and every piece of waste destroyed","field":"#d9d6cf","out":["90 GW","of power, about. The set uses about 8.4 GW of it"],"guides":[{"n":"3D guide","url":"guide/nuclear-set.html","file":"guide/nuclear-set.html"},{"n":"Manual","url":"guide/nuclear-manual/index.html","file":"guide/nuclear-manual/index.html"}],"needs":[["Uranium","300","Join it last"],["Nitrogen gas","432"],["Sulfur","408"],["Caterium ingot","384"],["Silica","360"],["Steel pipe","152"],["Plastic","147"],["Wire","144"],["Limestone","130"],["Concrete","130"],["Quartz crystal","72"],["Rubber","50"],["Iron plate","36"],["Steel beam","32.4"],["Heat sink","18"],["Water","8,856","8,640 for the reactors, 216 for the acids, pumped by NUC 7"],["Power to start","10 GW","About, spare"]],"size":"The blocks stand apart. The 3D guide suggests a layout. Leave 8 m between neighbouring reactors and between the two accelerators. The two reactor rows need one 8 m foundation between their backs.","recipes":"Infused Uranium Cell, Uranium Fuel Unit, Plastic AI Limiter, Quickwire Stator, Insulated Crystal Oscillator, Steel Rotor, Wet Concrete","notes":["Test one NUC 6 and one NUC 7 first. The game may refuse NUC 7. Then build two water extractors by hand at 240%.","Wear the hazmat suit near the yellow frames. Those blocks are radioactive while the set runs.","Place an AWESOME Sink by hand behind NUC 12 and keep it powered. Without it the set fills up and stops.","Never join the water from NUC 9 to fresh water."],"prints":[["NUC 1 - Quickwire",1],["NUC 2 - Control Rods",1],["NUC 3 - Rotors and Oscillators",1],["NUC 4 - Uranium Cells",1],["NUC 5 - Fuel Rods",1],["NUC 6 - Reactor",15],["NUC 7 - Water Pair",16],["NUC 8 - Acids and Concrete",1],["NUC 9 - Waste Blenders",1],["NUC 10 - Accelerator",2],["NUC 11 - Plutonium Cells",1],["NUC 12 - Plutonium Rods",1]],"parts":[["Concrete",9920],["Ficsite Trigon",4923],["Time Crystal",4923],["Cable",4642],["Steel Beam",2789],["Quickwire",2350],["Alclad Aluminum Sheet",1500],["Copper Sheet",1419],["Plastic",1377],["Iron Plate",631],["Reinforced Iron Plate",528],["Heavy Modular Frame",453],["Wire",432],["Rotor",408],["Modular Frame",360],["Motor",356],["Iron Rod",304],["Aluminum Casing",300],["Power Shard",279],["Quartz Crystal",249],["Steel Pipe",171],["Supercomputer",170],["High-Speed Connector",111],["Cooling System",100],["Computer",60],["Fused Modular Frame",50],["Encased Industrial Beam",20],["Turbo Motor",20]],"pn":"For all 42 blueprints, with 279 Power Shards. Not included: the sink, the uranium miner, and the belts, pipes and cables you place by hand.","zip":["downloads/nuclear-set.zip","1.7 MB"]}];
+const $=i=>document.getElementById(i),get=(k,d)=>{try{return JSON.parse(localStorage.getItem('bplib-'+k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem('bplib-'+k,JSON.stringify(v))}catch(e){}};
+const num=n=>typeof n==='number'?n.toLocaleString('en-US'):n;
+const FOOT='<footer>Each download has the blueprint files and the guide, which also works offline. Made for game version 1.2.6. Checked by script only, not tried in the game yet, so save first. Fan-made, not affiliated with Coffee Stain Studios.</footer>';
+let cur=null,gi=0,run=0,open=get('facts',false);
+
+$('pick').innerHTML=F.map(f=>`<option value="${f.id}">${f.name}</option>`).join('');
+function shelf(){const last=get('last','');
+ $('shelf').innerHTML=F.map(f=>`<article class="tile" style="--f:${f.field}"><div><h2>${f.name}</h2><p>${f.sub}</p><b>${f.out[0]}</b><span>${f.out[1]}</span><ul class="need">${f.needs.slice(0,3).map(n=>`<li>${n[0]} ${n[1]}</li>`).join('')}${f.needs.length>3?`<li>and ${f.needs.length-3} more</li>`:''}</ul><nav><a class="go" href="#${f.id}" aria-label="${f.name}: open guide">${f.id===last?'Continue':'Open guide'}</a><a class="dl" href="${f.zip[0]}" download aria-label="Download ${f.name}, ${f.zip[1]}">Download ${f.zip[1]}</a></nav></div><img src="img/${f.id}.jpg" alt=""></article>`).join('')+FOOT}
+function sheet(f){const t=get('parts-'+f.id,{});
+ $('sheet').innerHTML=`<img src="img/${f.id}.jpg" alt="">${f.guides.length?'':'<p class="todo">The 3D guide for this factory is still being made.</p>'}
+<section><p><a href="${f.zip[0]}" download>Download the blueprints and guide (${f.zip[1]})</a></p></section>${f.guides.length?`<section>${f.guides.map(g=>`<p><a href="${g.url}">Open the ${g.n==='3D guide'?g.n:g.n.toLowerCase()} on its own</a></p>`).join('')}</section>`:''}<section><h3>Goes in, a minute</h3><ul>${f.needs.map(n=>`<li><span>${n[0]}${n[2]?`<small>${n[2]}</small>`:''}</span><b>${n[1]}</b></li>`).join('')}</ul></section>
+<section><h3>Comes out</h3><p><b>${f.out[0]}</b> ${f.out[1]}</p></section>
+<section><h3>Watch out for</h3><ul class="n">${f.notes.map(n=>`<li>${n}</li>`).join('')}<li>Checked by script only, not tried in the game yet. Save first.</li></ul></section>
+<section><h3>Size</h3><p>${f.size}</p></section><section><h3>Recipes to unlock</h3><p>${f.recipes}</p></section>
+<section><h3>Blueprints to place</h3><ul>${f.prints.map(p=>`<li><span>${p[0]}</span><b>${typeof p[1]==='number'?p[1]+'×':p[1]}</b></li>`).join('')}</ul></section>
+<section style="break-inside:auto"><h3>Parts to bring</h3><p>${f.pn}</p><ul>${f.parts.map((p,i)=>`<li><label><input type="checkbox" id="p${i}" data-p="${p[0]}" ${t[p[0]]?'checked':''}>${p[0]}<b>${num(p[1])}</b></label></li>`).join('')}</ul><button id="clr">Clear ticks</button></section>`}
+$('sheet').onchange=e=>{const t=get('parts-'+cur.id,{});t[e.target.dataset.p]=e.target.checked;put('parts-'+cur.id,t)};
+$('sheet').onclick=e=>{if(e.target.id==='clr'){put('parts-'+cur.id,{});$('sheet').querySelectorAll('input').forEach(x=>x.checked=false)}};
+
+function drop(){run++;$('stage').innerHTML=''}
+function guide(){drop();const me=run,f=cur,g=f.guides[gi];if(!g)return;
+ const w=document.createElement('iframe');w.title=f.name+', '+g.n;
+ w.onload=()=>{if(me!==run)return;let c;try{c=w.contentDocument}catch(e){}if(!c)return;w.contentWindow.focus();
+  c.addEventListener('click',e=>{const l=e.target.closest?.('a[href]');if(!l||e.defaultPrevented||l.getAttribute('href')[0]==='#')return;
+   const k=f.guides.findIndex(x=>new URL(x.file,location.href).href===l.href);e.preventDefault();if(k>=0){gi=k;bar();guide()}else window.open(l.href,'_blank','noopener')})};
+ w.src=g.file;$('stage').append(w)}
+function bar(){const f=cur,g=f?.guides[gi],full=f&&!f.guides.length;
+ $('ttl').hidden=!!f;$('back').hidden=$('pick').hidden=!f;$('facts').hidden=!f||full;$('facts').setAttribute('aria-pressed',open);
+ $('guides').hidden=!f||f.guides.length<2;$('guides').innerHTML=f?f.guides.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===gi}">${x.n}</button>`).join(''):'';
+ $('get').hidden=!f;if(f){$('get').href=f.zip[0];$('get').title=f.zip[1]}if($('git'))$('git').hidden=!!f;$('alone').hidden=!g;if(g)$('alone').href=g.url;
+ $('sheet').hidden=!(full||open);$('sheet').className=full?'full':'';$('stage').hidden=!!full}
+function route(){const f=F.find(x=>'#'+x.id===location.hash)||null;if(f&&f===cur)return;cur=f;gi=0;
+ $('shelf').hidden=!!f;$('comp').hidden=!f;
+ if(f){put('last',f.id);$('pick').value=f.id;sheet(f);$('sheet').scrollTop=0;bar();guide()}else{drop();shelf();bar()}}
+$('back').onclick=()=>{location.hash='library'};
+$('pick').onchange=e=>{location.hash=e.target.value};
+$('facts').onclick=()=>{open=!open;put('facts',open);bar()};
+$('guides').onclick=e=>{const b=e.target.closest('button');if(b){gi=+b.dataset.i;bar();guide()}};
+const small=matchMedia('(max-width:760px)'),seat=()=>small.matches?$('comp').before($('guides')):$('facts').before($('guides'));small.addEventListener('change',seat);seat();
+addEventListener('hashchange',route);route();
+}
+</script></body></html>
