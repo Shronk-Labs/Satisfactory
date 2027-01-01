@@ -35,6 +35,7 @@ h2{margin:0;font-size:22px;line-height:1.1;font-weight:700}
 p{margin:4px 0 8px;max-width:64ch}
 h1{text-shadow:0 0 6px #d9d6cf,0 0 3px #d9d6cf,0 0 2px #d9d6cf}
 #key{display:flex;flex-wrap:wrap;gap:2px 12px;margin:0 0 8px;font-size:14px;font-weight:600}#key span{display:flex;align-items:center;gap:5px}#key i{width:14px;height:8px;border-radius:2px;border:1px solid #fff8}
+#res:empty{display:none}#res{background:#fff;color:#1b1d20;border-radius:4px;padding:10px 12px;margin:0 0 10px;font-size:14px;line-height:1.4}#res h3{margin:0 0 6px;font-size:16px}#res dl{margin:0}#res dl div{display:grid;grid-template-columns:84px 1fr;gap:8px;padding:6px 0;border-top:1px solid #d9d6cf}#res dt{font-weight:700}#res dt i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}#res dd{margin:0}#res dd b{display:block}#res p{margin:6px 0 0;padding-top:6px;border-top:1px solid #d9d6cf}#res .est{font-size:13px;border:0;padding:0}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 li{display:flex;background:#fff;border-radius:4px;overflow:hidden}
 li.on{box-shadow:inset 0 0 0 3px var(--ink)}
@@ -74,7 +75,7 @@ body.wide{grid-template:minmax(0,1fr)/minmax(0,1fr)!important}body.wide aside{di
 <h1>Motor factory guide</h1>
 <div id="views"><button id="home">Reset view</button><button id="top">From above</button><button id="full" aria-pressed="true">Layers</button><button id="mach" hidden></button><button id="wall" hidden></button></div>
 <div id="msg">Loading the 3D model…</div></main>
-<aside><div id="lay"></div><div id="old" hidden><div id="bar"></div><div id="body"><h2 id="ttl"></h2><p id="txt"></p><div id="key"></div><ul id="list"></ul><p id="how">Drag to turn. Pinch or scroll to zoom. Move with two fingers or the right mouse button. Yellow balls mark where a line connects.</p></div><nav><button id="prev">Back</button><button id="next">Next</button></nav></div></aside>
+<aside><div id="lay"></div><div id="old" hidden><div id="bar"></div><div id="body"><h2 id="ttl"></h2><p id="txt"></p><div id="res"></div><div id="key"></div><ul id="list"></ul><p id="how">Drag to turn. Pinch or scroll to zoom. Move with two fingers or the right mouse button. Yellow balls mark where a line connects.</p></div><nav><button id="prev">Back</button><button id="next">Next</button></nav></div></aside>
 <script src="../vendor/three.min.js"></script>
 <script src="../vendor/OrbitControls.js"></script>
 <script src="../vendor/BufferGeometryUtils.js"></script>
@@ -90,6 +91,9 @@ const sign=n=>D.sign.find(s=>s[1]===n)[0];
 const LOW={base:1,shell:0,g0:0,g1:0,g2:0,f1:0,f2:0};
 const ST=[
 {t:'Place the factory',d:'Save your game first, because this blueprint has not been tried in the game yet. The ladder and doorways are on the side facing away from the inputs.',v:[-1,-.75,.45],
+ r:{h:'What has to come in',q:[['Iron ore','382 a minute','Direct Mk.4 belt, or 2 drones into 1 port'],['Coal','188 a minute','Direct Mk.3 belt, or 1 drone into 1 port'],['Power','About 480 MW, plus lights','Direct power line']],
+  n:'There are no drone ports in the blueprint. For drones, build 2 ports next to it on the input side, one for ore and one for coal, with a short belt from each to its hole. Each drone also needs its own home port at the mine, so 5 ports in all, 500 MW extra and fuel.',
+  u:'Drone numbers are for mines up to 2 km away, at about 216 items a minute per drone. That is an estimate, not an official figure. The drone\'s home port shows the real rate after its first round trip.'},
  c:[{id:'parts',m:'Site',n:'Bring the rare parts',s:'57 power shards, 1 Mercer Sphere, 10 SAM fluctuators. The bulk is 884 steel beams and 760 concrete.'},
   {id:'face',m:'Site',n:'Turn the three signs towards your belts',s:'Iron ore, coal and power all go in on this side',A:[-20,-12.5,16.5],r:11,v:[-1,-.15,.12]},
   {id:'sink',m:'Site',n:'Sink the concrete base',s:'H locks the blueprint, Page Down lowers it 1 m. Up to 11 m is fine.',A:[-20,0,6],r:26,v:[-1,-.7,.12]},
@@ -130,7 +134,7 @@ let st=0,sel=-1,G=null;try{const a=localStorage.getItem(KEY+'-at'),n=parseInt(lo
    // come back to the same step
 const keep=()=>{return;try{localStorage.setItem(KEY,JSON.stringify(done));localStorage.setItem(KEY+'-at',ST[st].c[0].id)}catch(e){}};
 function panel(){
- const s=ST[st];$('ttl').textContent=s.t;$('txt').textContent=s.d;
+ const s=ST[st];$('ttl').textContent=s.t;$('txt').textContent=s.d;$('res').innerHTML=s.r?`<h3>${s.r.h}</h3><dl>${s.r.q.map(q=>`<div><dt><i style="background:${C[q[0]]}"></i>${q[0]}</dt><dd><b>${q[1]}</b>${q[2]}</dd></div>`).join('')}</dl><p>${s.r.n}</p><p class="est">${s.r.u}</p>`:'';
  $('list').innerHTML=s.c.map((c,i)=>`<li class="${i===sel?'on':''}"><button role="checkbox" aria-checked="${!!done[c.id]}" aria-label="Done: ${c.n}" data-t="${i}"><span class="tick"></span></button><button class="go" data-g="${i}"><u style="background:${C[c.m]}">${i+1}</u><span><b>${c.n}</b><span>${c.s}</span></span></button></li>`).join('');
  $('key').innerHTML=(s.m||[]).map(m=>`<span><i style="background:${C[m]}"></i>${m}</span>`).join('');
  $('bar').innerHTML=ST.map((q,i)=>`<button data-s="${i}" aria-label="Step ${i+1}: ${q.t}" class="${i===st?'on':q.c.every(c=>done[c.id])?'done':''}"><i></i></button>`).join('');
