@@ -8,7 +8,7 @@ You bring the blueprints and the facts. The 3D model, the step-by-step manual an
 2. Copy `contributions/_template` to `contributions/<your-factory>`. The name has small letters, digits and hyphens, such as `computer-factory`. It becomes part of the page's address.
 3. Fill the folder as described below.
 4. If you have Python 3, run `python3 contributions/check.py`. The same check runs on your pull request.
-5. Open a pull request to `main`. Nothing goes live before it has been reviewed and merged.
+5. Open a pull request to `main` and wait for the check to pass. Nothing goes live before it is merged. Please use a pull request even if you can change `main` directly, because the check only runs there.
 6. After the merge, the model, manual and download are made and added to the [library](https://shronk-labs.github.io/Satisfactory/).
 
 To change a factory later, change its folder the same way.
