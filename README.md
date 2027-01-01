@@ -2,7 +2,7 @@
 
 Blueprint factories for Satisfactory, each with a step-by-step 3D building guide.
 
-**[Browse the library](https://casperjpotter-lab.github.io/Satisfactory/)**
+**[Browse the library](https://shronk-labs.github.io/Satisfactory/)**
 
 | Factory | Makes | Download |
 |---|---|---|
