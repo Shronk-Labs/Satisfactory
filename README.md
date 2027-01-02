@@ -13,7 +13,7 @@ Blueprint factories for Satisfactory, each with a step-by-step 3D building guide
 | Heavy Modular Frame Factory | 5 heavy modular frames a minute | [heavy-frames.zip](downloads/heavy-frames.zip) (0.3 MB) |
 | Plastic and Rubber Factory | 223 plastic and rubber a minute (about 171 and 52) | [plastic-rubber.zip](downloads/plastic-rubber.zip) (0.3 MB) |
 | Computer Factory | 15 computers a minute | [computers.zip](downloads/computers.zip) (0.3 MB) |
-| Nuclear set (WIP) | 90 GW of power from stage 1. Stage 2 adds 67.5 GW | [nuclear-set.zip](downloads/nuclear-set.zip) (3.0 MB) |
+| Nuclear set (WIP) | 90 GW of power from stage 1. Stage 2 adds 67.5 GW | [nuclear-set.zip](downloads/nuclear-set.zip) (3.1 MB) |
 
 [Collectibles map](collectibles/index.html): open your save file and see which Mercer Spheres, Somersloops and hard drives you have missed. The save is read in your browser only.
 
