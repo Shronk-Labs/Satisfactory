@@ -8,7 +8,7 @@ Blueprint factories for Satisfactory, each with a step-by-step 3D building guide
 |---|---|---|
 | Aluminium, maximum | 2,160 aluminium ingots a minute | [alu-max.zip](downloads/alu-max.zip) (0.3 MB) |
 | Aluminium, low | 432 aluminium ingots a minute | [alu-low.zip](downloads/alu-low.zip) (0.3 MB) |
-| Nitro rig | 70 GW of power, about, for one rig | [nitro-rig.zip](downloads/nitro-rig.zip) (9.5 MB) |
+| Nitro rig | 70 GW of power, about, for one rig | [nitro-rig.zip](downloads/nitro-rig.zip) (9.2 MB) |
 | Motor Factory | 12.5 motors a minute | [motor-factory.zip](downloads/motor-factory.zip) (0.3 MB) |
 | Nuclear set (WIP) | 90 GW of power from stage 1. Stage 2 adds 67.5 GW | [nuclear-set.zip](downloads/nuclear-set.zip) (3.0 MB) |
 
